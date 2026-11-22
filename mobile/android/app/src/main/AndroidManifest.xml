@@ -54,6 +54,9 @@
             android:value="ca-app-pub-9625512692843779~2963777437" />
     </application>
 
+    <!-- 세로 고정(screenOrientation=portrait)이 '세로 화면 필수'로 잡혀 태블릿·데스크톱·XR 등에 설치가 막히지 않게 선택사항으로 -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
