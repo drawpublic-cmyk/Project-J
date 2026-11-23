@@ -2,6 +2,20 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
+  <script>
+    // 화면 모드(system/light/dark) → html.dark. 첫 화면 그리기 전에 적용해 깜빡임 방지
+    (function () {
+      var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+      window.applyTheme = function () {
+        var t = "system";
+        try { t = localStorage.getItem("jongeup_theme") || "system"; } catch (e) {}
+        document.documentElement.classList.toggle("dark", t === "dark" || (t === "system" && !!(mq && mq.matches)));
+        if (window.syncStatusBar) window.syncStatusBar();
+      };
+      applyTheme();
+      if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme);
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>존급 프로토타입</title>
   <style>
@@ -960,42 +974,41 @@
     @keyframes arriveBg { from { opacity: 0; } }
     @keyframes arrivePop { from { opacity: 0; transform: translateY(24px) scale(.9); } }
     @keyframes arriveHop { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-16px) rotate(-8deg); } 60% { transform: translateY(0) rotate(6deg); } }
-    /* ---------- 다크 모드: 폰 설정을 따라감. 색은 거의 토큰이라 토큰만 바꾸고, 하드코딩된 몇 곳만 따로 ---------- */
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --brand-green: #2F8F3B;   /* 어두운 배경 위 글자로도 읽히게 한 톤 밝게 (버튼 배경으로도 그대로 씀) */
-        --lavender:    #3B3F6E;
-        --cream:       #1C1E22;
-        --map-bg:      #121417;
-        --charcoal:    #ECEDEF;
-        --line:  rgba(255, 255, 255, .12);
-        --muted: rgba(255, 255, 255, .58);
-        --field: rgba(255, 255, 255, .07);
-        --ph:    #2A2C31;
-        --shadow: 0 24px 70px rgba(0, 0, 0, .5);
-        --glass: rgba(30,32,37,.6);
-        --glass-strong: rgba(30,32,37,.8);
-        --glass-edge: rgba(255,255,255,.14);
-        --glass-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.1);
-        color-scheme: dark;
-      }
-      html, body { background: var(--map-bg) !important; }
-      /* 카카오맵은 다크 타일이 없어 타일 이미지만 반전(핀·오버레이는 그대로). 메인·상세 작은 지도 공통 */
-      #kakaoMap img, #detailMap img { filter: invert(.9) hue-rotate(180deg) brightness(.95) contrast(.9); }
-      .icon-btn { background: rgba(28,30,34,.85); border-color: var(--line); }
-      /* 인트로(스플래시)는 앱 아이콘과 같은 그림이어야 해서 다크 모드에서도 라이트 색 그대로 */
-      .splash { background: #BBBFEC; }
-      .logo-pin { background: #EFF0F2; border-color: #06530B; }
-      .logo-pin span { color: #06530B; }
-      .splash .brand, .splash .tagline { color: #1A1A1A; }
-      .splash .version { color: rgba(26,26,26,.4); }
-      .settings-item:active { background: #26292E; }
-      .loc-toggle::after, .line-stop.here .line-dot { background: #ECEDEF; }
-      .radius-opts button { background: var(--field); }
-      .place-card .mini-btn:not(.cta) { background: rgba(255,255,255,.08); }
-      html.plat-android .phone::before { background: #0E1013; }
-      html.plat-android .phone::after { background: rgba(255,255,255,.12); }
+    /* ---------- 다크 모드: html.dark (설정 '화면 모드' = 시스템/라이트/다크, 기본은 폰 설정). 색은 거의 토큰이라 토큰만 바꾸고, 하드코딩된 몇 곳만 따로 ---------- */
+    html.dark {
+      --brand-green: #2F8F3B;   /* 어두운 배경 위 글자로도 읽히게 한 톤 밝게 (버튼 배경으로도 그대로 씀) */
+      --lavender:    #3B3F6E;
+      --cream:       #1C1E22;
+      --map-bg:      #121417;
+      --charcoal:    #ECEDEF;
+      --line:  rgba(255, 255, 255, .12);
+      --muted: rgba(255, 255, 255, .58);
+      --field: rgba(255, 255, 255, .07);
+      --ph:    #2A2C31;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .5);
+      --glass: rgba(30,32,37,.6);
+      --glass-strong: rgba(30,32,37,.8);
+      --glass-edge: rgba(255,255,255,.14);
+      --glass-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.1);
+      color-scheme: dark;
     }
+    html.dark, html.dark body { background: var(--map-bg) !important; }
+    /* 카카오맵은 다크 타일이 없어 타일 이미지만 반전(핀·오버레이는 그대로). 메인·상세 작은 지도 공통 */
+    html.dark #kakaoMap img, html.dark #detailMap img { filter: invert(.9) hue-rotate(180deg) brightness(.95) contrast(.9); }
+    html.dark .icon-btn { background: rgba(28,30,34,.85); border-color: var(--line); }
+    /* 인트로(스플래시)는 앱 아이콘과 같은 그림이어야 해서 다크 모드에서도 라이트 색 그대로 */
+    html.dark .splash { background: #BBBFEC; }
+    html.dark .logo-pin { background: #EFF0F2; border-color: #06530B; }
+    html.dark .logo-pin span { color: #06530B; }
+    html.dark .splash .brand, html.dark .splash .tagline { color: #1A1A1A; }
+    html.dark .splash .version { color: rgba(26,26,26,.4); }
+    html.dark .settings-item:active { background: #26292E; }
+    html.dark .loc-toggle::after, html.dark .line-stop.here .line-dot { background: #ECEDEF; }
+    html.dark .radius-opts button { background: var(--field); }
+    html.dark .radius-opts button.sel { background: var(--brand-green); }
+    html.dark .place-card .mini-btn:not(.cta) { background: rgba(255,255,255,.08); }
+    html.dark.plat-android .phone::before { background: #0E1013; }
+    html.dark.plat-android .phone::after { background: rgba(255,255,255,.12); }
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .arrive-card { background: var(--cream); }
       .place-card, .locate { background: var(--cream); }
@@ -1282,6 +1295,12 @@
               <button data-r="1500">1.5km</button>
               <button data-r="2000">2km</button>
             </div>
+            <div class="settings-item" data-act="theme">화면 모드 <span class="arw" id="themeVal">시스템 설정 ›</span></div>
+            <div class="radius-opts" id="themeOpts">
+              <button data-t="system">시스템 설정</button>
+              <button data-t="light">라이트</button>
+              <button data-t="dark">다크</button>
+            </div>
           </div>
           <div class="settings-group">
             <div class="settings-label">고객 지원</div>
@@ -1426,10 +1445,8 @@
       if (!SB) return;
       try { SB.setOverlaysWebView({ overlay: true }); } catch (e) {}
       // 상태바 아이콘 색: 라이트 모드 = 어두운 아이콘(LIGHT), 다크 모드 = 밝은 아이콘(DARK). 폰 설정이 바뀌면 따라감
-      const mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
-      const apply = () => { try { SB.setStyle({ style: mq && mq.matches ? "DARK" : "LIGHT" }); } catch (e) {} };
-      apply();
-      if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+      window.syncStatusBar = () => { try { SB.setStyle({ style: document.documentElement.classList.contains("dark") ? "DARK" : "LIGHT" }); } catch (e) {} };
+      syncStatusBar();
     })();
 
     /* ---------- AdMob 배너 (상단 고정, 한 번 띄우면 계속 유지) ----------
@@ -3742,6 +3759,7 @@
       if (act === "location") return handleLocationSetting();
       if (act === "cache") return clearCaches();
       if (act === "radius") { document.getElementById("radiusOpts").classList.toggle("open"); return; }
+      if (act === "theme") { document.getElementById("themeOpts").classList.toggle("open"); return; }
       if (key === "inquiry") {   // 문의 → Gmail 웹 작성창(인앱 브라우저). 기기 메일앱 설정과 무관하게 열림.
         const su = encodeURIComponent("[존급] 문의");
         const body = encodeURIComponent("문의 내용을 적어주세요.\n\n\n---\n앱 버전: " + APP_VERSION);
@@ -3765,6 +3783,21 @@
     }));
     // 반경 옵션 버튼 + 초기 표시
     document.querySelectorAll("#radiusOpts button").forEach(b => b.addEventListener("click", () => setRadius(Number(b.dataset.r))));
+    // 화면 모드: 시스템 설정 / 라이트 / 다크
+    const THEME_LABEL = { system: "시스템 설정", light: "라이트", dark: "다크" };
+    function showTheme() {
+      let t = "system";
+      try { t = localStorage.getItem("jongeup_theme") || "system"; } catch (e) {}
+      document.getElementById("themeVal").textContent = THEME_LABEL[t] + " ›";
+      document.querySelectorAll("#themeOpts button").forEach(b => b.classList.toggle("sel", b.dataset.t === t));
+    }
+    document.querySelectorAll("#themeOpts button").forEach(b => b.addEventListener("click", () => {
+      try { localStorage.setItem("jongeup_theme", b.dataset.t); } catch (e) {}
+      applyTheme();
+      showTheme();
+      document.getElementById("themeOpts").classList.remove("open");
+    }));
+    showTheme();
     (function initRadiusUI() {
       const v = document.getElementById("radiusVal"); if (v) v.textContent = radiusLabel(searchRadius) + " ›";
       document.querySelectorAll("#radiusOpts button").forEach(b => b.classList.toggle("sel", Number(b.dataset.r) === searchRadius));
