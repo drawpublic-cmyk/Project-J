@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>존급 다운로드</title>
+<meta name="description" content="급할 때 제일 가까운 화장실·프린터·편의점으로 바로 안내">
+<meta property="og:title" content="존급 - 급할 땐 존급">
+<meta property="og:description" content="급할 때 제일 가까운 화장실·프린터·편의점으로 바로 안내">
+<meta property="og:image" content="/download/icon.png">
+<link rel="icon" href="/download/icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; background: #BBBFEC; color: #1A1A1A; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; letter-spacing: -0.02em; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  main { width: 100%; max-width: 380px; text-align: center; }
+  img { width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  h1 { font-size: 30px; font-weight: 900; margin-top: 18px; }
+  h1 em { font-style: normal; color: #06530B; }
+  p { font-size: 16px; font-weight: 600; opacity: .75; margin-top: 8px; line-height: 1.5; }
+  a { display: block; margin-top: 14px; padding: 17px; border-radius: 16px; font-size: 17px; font-weight: 800; text-decoration: none; }
+  .ios { background: #1A1A1A; color: #fff; margin-top: 28px; }
+  .aos { background: #06530B; color: #fff; }
+  .hint { font-size: 13px; opacity: .6; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/download/icon.png" alt="존급 앱 아이콘">
+  <h1>급할수록, <em>존급</em></h1>
+  <p>화장실 · 프린터 · 편의점<br>제일 가까운 곳으로 바로 안내해요</p>
+  <a class="ios" href="https://apps.apple.com/kr/app/6817947752">아이폰에서 받기</a>
+  <a class="aos" href="https://play.google.com/store/apps/details?id=com.jongeup.app">안드로이드에서 받기</a>
+  <div class="hint">무료 앱이에요</div>
+</main>
+<script>
+  // 폰이면 해당 스토어로 바로 이동, PC면 버튼만 보여줌
+  var ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) location.replace(document.querySelector('.ios').href);
+  else if (/Android/.test(ua)) location.replace(document.querySelector('.aos').href);
+</script>
+</body>
+</html>
