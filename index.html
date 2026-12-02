@@ -7,8 +7,8 @@
     (function () {
       var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
       window.applyTheme = function () {
-        var t = "system";
-        try { t = localStorage.getItem("jongeup_theme") || "system"; } catch (e) {}
+        var t = "light";
+        try { t = localStorage.getItem("jongeup_theme") || "light"; } catch (e) {}
         document.documentElement.classList.toggle("dark", t === "dark" || (t === "system" && !!(mq && mq.matches)));
         if (window.syncStatusBar) window.syncStatusBar();
       };
@@ -3786,8 +3786,8 @@
     // 화면 모드: 시스템 설정 / 라이트 / 다크
     const THEME_LABEL = { system: "시스템 설정", light: "라이트", dark: "다크" };
     function showTheme() {
-      let t = "system";
-      try { t = localStorage.getItem("jongeup_theme") || "system"; } catch (e) {}
+      let t = "light";
+      try { t = localStorage.getItem("jongeup_theme") || "light"; } catch (e) {}
       document.getElementById("themeVal").textContent = THEME_LABEL[t] + " ›";
       document.querySelectorAll("#themeOpts button").forEach(b => b.classList.toggle("sel", b.dataset.t === t));
     }
