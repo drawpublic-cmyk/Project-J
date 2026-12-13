@@ -2826,6 +2826,8 @@
         s.onerror = () => reject("SDK 스크립트 로드 실패(키/도메인/서비스 확인)");
         document.head.appendChild(s);
       });
+      // 실패하면 다음 호출 때 다시 시도(미리 받기가 실패해도 지도 열 때 재시도)
+      sdkLoading.catch(() => { sdkLoading = null; });
       return sdkLoading;
     }
 
@@ -3905,8 +3907,20 @@
       show(fromHash);
     } else {
       // 해시 없음 또는 #splash → 스플래시 보여주고 자동으로 온보딩으로 (안 넘어가는 문제 방지)
-      onboardTimer = setTimeout(() => show("onboard"), 1600);   // 로딩 애니메이션 보이도록 살짝 길게
+      onboardTimer = setTimeout(() => show("onboard"), 500);   // 로고만 잠깐 보이고 바로 넘어감
     }
+    // 첫 화면이 떠 있는 동안 지도 SDK를 미리 받고, 위치 권한이 이미 있으면 위치도 미리 잡아 둠
+    // (나중 위치 요청이 maximumAge 캐시로 바로 끝남. 권한 없으면 팝업 띄우지 않음)
+    setTimeout(async () => {
+      loadKakaoSdk().catch(() => {});
+      try {
+        if (!locPrefOn() || await locPermState() !== "granted") return;
+        const opt = { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 };
+        const Geo = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
+        if (Geo) await Geo.getCurrentPosition(opt);
+        else if (navigator.geolocation) navigator.geolocation.getCurrentPosition(() => {}, () => {}, opt);
+      } catch (e) {}
+    }, 0);
     window.addEventListener("hashchange", () => {
       const h = location.hash.replace("#", "");
       if (screens.includes(h)) show(h);
