@@ -49,7 +49,8 @@ export default async function handler(req, res) {
 
   const finalUrl = target.split(SENTINEL).join(key);
   try {
-    const r = await fetch(finalUrl, { headers: { "User-Agent": "jongeup-proxy" } });
+    // 공공 API가 가끔 응답 없이 멈춤 → 8초에서 끊어 앱이 "불러오는 중"에 갇히지 않게
+    const r = await fetch(finalUrl, { headers: { "User-Agent": "jongeup-proxy" }, signal: AbortSignal.timeout(8000) });
     const body = await r.text();
     res.setHeader("Content-Type", r.headers.get("content-type") || "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");

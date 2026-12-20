@@ -913,6 +913,12 @@
     .page.page-tab { padding-top: 0; }
     .page.page-tab > .list-head { padding-top: 8px; }   /* 여백을 고정 머리 안에 둬서 광고와 머리 사이로 목록이 비쳐 보이지 않게 */
     .page { padding-bottom: calc(86px + var(--ad-h, 0px) + env(safe-area-inset-bottom)); }
+    /* 버스·노선·소요시간 스크롤 목록: 헤더가 --sat(상태바+광고)만큼 커지고 탭바가 광고·내비 바만큼 커지는데
+       높이·아래 여백이 고정값이라 맨 아래가 탭바 뒤로 숨었음 → 둘 다 반영 */
+    .bus-list, .line-wrap, .trip-body { padding-bottom: calc(96px + var(--ad-h, 0px) + var(--tab-safe, env(safe-area-inset-bottom))); }
+    .bus-list { height: calc(100% - 132px - var(--sat)); }
+    .line-wrap { height: calc(100% - 124px - var(--sat)); }
+    .trip-body { height: calc(100% - 96px - var(--sat)); }
     /* 안드로이드: 앱 화면과 시스템 내비게이션 바(뒤로·홈) 경계에 실선 — 탭바 배경이 내비 바 영역까지 같은 색이라 구분이 안 됐음 */
     html.plat-android .phone::after {
       content: ""; position: absolute; left: 0; right: 0;
@@ -1434,6 +1440,13 @@
     // 프록시 경유 URL — 원본 URL을 통째로 인코딩해서 붙임(?가 두 번 겹쳐 깨지는 문제 방지).
     // 로컬 proxy.js / Vercel /api/proxy 둘 다 디코드해서 처리.
     const px = (u) => CONFIG.PROXY + encodeURIComponent(u);
+    // 실시간 도착 호출: 9초 넘게 멈추면 끊고 한 번만 다시 시도(공공 API가 가끔 응답 없이 멈춤)
+    async function pxFetch(u, ms = 9000) {
+      for (let k = 0; ; k++) {
+        try { return await fetch(px(u), AbortSignal.timeout ? { signal: AbortSignal.timeout(ms) } : {}); }
+        catch (e) { if (k >= 1) throw e; }
+      }
+    }
     // 간단 TTL 캐시(localStorage) — 정류소 목록 등 잘 안 변하는 데이터 재요청 방지
     function readCache(key) { try { const o = JSON.parse(localStorage.getItem(key) || "null"); if (o && o.exp > Date.now()) return o.v; } catch (e) {} return null; }
     function writeCache(key, v, ttl) { try { localStorage.setItem(key, JSON.stringify({ exp: Date.now() + ttl, v })); } catch (e) {} }
@@ -3146,7 +3159,7 @@
     async function fetchBusArrivals(cityCode, nodeId) {
       const base = "http://apis.data.go.kr/1613000/ArvlInfoInqireService/getSttnAcctoArvlPrearngeInfoList";
       const qs = new URLSearchParams({ serviceKey: CONFIG.DATA_GO_KR_KEY, cityCode, nodeId, numOfRows: 20, pageNo: 1, _type: "json" });
-      const res = await fetch(px(base + "?" + qs.toString()));
+      const res = await pxFetch(base + "?" + qs.toString());
       const json = await res.json();
       const items = json && json.response && json.response.body && json.response.body.items;
       if (!items || !items.item) return [];
@@ -3225,7 +3238,7 @@
       if (!CONFIG.DATA_GO_KR_KEY || !CONFIG.PROXY) return [];
       try {
         const url = `http://ws.bus.go.kr/api/rest/stationinfo/getStationByUid?serviceKey=${CONFIG.DATA_GO_KR_KEY}&arsId=${arsId}&resultType=json`;
-        const res = await fetch(px(url));
+        const res = await pxFetch(url);
         const rows = (await res.json())?.msgBody?.itemList || [];
         return rows.map(r => {
           const sec = Number(r.traTime1) || 0;
